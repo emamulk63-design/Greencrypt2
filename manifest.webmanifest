@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "GREENCRYPT - Secure Message",
+  "short_name": "GREENCRYPT",
+  "description": "Private message encryption and decryption app",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06140e",
+  "theme_color": "#071b13",
+  "categories": ["security", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
