@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b13">
+  <meta name="description" content="GREENCRYPT - Secure message encryption and decryption.">
+  <title>GREENCRYPT — Secure Message</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+
+  <style>
+    :root {
+      --bg: #06140e;
+      --panel: #0c2117;
+      --panel2: #102b1d;
+      --green: #25e68a;
+      --green2: #11b96c;
+      --text: #eafff3;
+      --muted: #9bb8a7;
+      --border: rgba(72, 255, 165, .18);
+      --danger: #ff7373;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px 14px 30px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -10%, #17452d 0, transparent 42%),
+        linear-gradient(145deg, #06140e, #081b12 55%, #04100b);
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+    }
+
+    .app { width: 100%; max-width: 760px; margin: auto; }
+
+    header {
+      text-align: center;
+      padding: 12px 0 22px;
+    }
+
+    .logo {
+      width: 76px;
+      height: 76px;
+      margin: auto auto 12px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(37,230,138,.45);
+      border-radius: 23px;
+      background: linear-gradient(145deg, #174b31, #071a11);
+      box-shadow: 0 0 28px rgba(37,230,138,.16),
+                  inset 0 1px 0 rgba(255,255,255,.12);
+      font-size: 39px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 7vw, 38px);
+      letter-spacing: 2px;
+      color: var(--green);
+      font-weight: 900;
+      text-shadow: 0 0 22px rgba(37,230,138,.22);
+    }
+
+    .tagline { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+    .status-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .status, .version {
+      font-size: 11px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      color: var(--green);
+      background: rgba(20, 70, 44, .35);
+    }
+
+    .status.offline { color: #ffc36b; border-color: #72552b; }
+
+    .panel {
+      background: linear-gradient(150deg, rgba(16,43,29,.97), rgba(8,27,18,.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 14px 35px rgba(0,0,0,.22),
+                  inset 0 1px 0 rgba(255,255,255,.035);
+    }
+
+    h2 { margin: 0 0 15px; font-size: 18px; color: var(--green); }
+
+    label {
+      display: block;
+      color: #c6e6d4;
+      font-size: 13px;
+      margin: 14px 0 7px;
+    }
+
+    textarea, input {
+      width: 100%;
+      border: 1px solid rgba(95, 220, 155, .2);
+      outline: none;
+      border-radius: 12px;
+      background: #06160e;
+      color: #eafff3;
+      padding: 13px;
+      font: inherit;
+      font-size: 14px;
+      resize: vertical;
+      transition: .2s;
+    }
+
+    textarea { min-height: 115px; }
+    input { min-height: 47px; }
+
+    textarea:focus, input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(37,230,138,.09);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 12px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      color: #032011;
+      background: linear-gradient(135deg, #43f5a0, #12bd70);
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #087b48, 0 9px 20px rgba(0,0,0,.25);
+      transition: transform .12s, filter .12s;
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #087b48;
+    }
+
+    .btn.secondary {
+      color: var(--green);
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #173b29, #0b2116);
+      box-shadow: 0 5px 0 #06140e, 0 8px 18px rgba(0,0,0,.2);
+    }
+
+    .btn:disabled { opacity: .55; cursor: wait; }
+
+    .result {
+      display: none;
+      margin-top: 17px;
+      padding: 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(37,230,138,.3);
+      background: rgba(3, 18, 11, .8);
+    }
+
+    .result textarea { min-height: 105px; }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .warning { color: #ffd28a; }
+
+    .message {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      background: rgba(37,230,138,.1);
+      color: var(--green);
+      border: 1px solid var(--border);
+    }
+
+    .message.error {
+      color: var(--danger);
+      border-color: rgba(255,115,115,.3);
+      background: rgba(255,80,80,.07);
+    }
+
+    footer {
+      text-align: center;
+      color: #789887;
+      font-size: 11px;
+      line-height: 1.9;
+      padding: 20px 0 5px;
+    }
+
+    footer a { color: var(--green); text-decoration: none; }
+
+    .install-hint {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 9px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px 10px 24px; }
+      .panel { padding: 16px; border-radius: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="logo" aria-label="GREENCRYPT logo">🛡️</div>
+      <h1>GREENCRYPT</h1>
+      <div class="tagline">PRIVATE MESSAGE • SECURE ENCRYPTION</div>
+
+      <div class="status-row">
+        <span class="status" id="networkStatus">● ONLINE</span>
+        <span class="version">AES-256-GCM</span>
+      </div>
+
+      <button class="btn secondary" id="installBtn" style="display:none">
+        ⬇ INSTALL GREENCRYPT APP
+      </button>
+      <div class="install-hint" id="installHint">
+        ইনস্টল অপশন না এলে ব্রাউজারের মেনু থেকে Add to Home screen চাপুন।
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>🔐 Encrypt Message</h2>
+
+      <label for="plainMessage">তোমার গোপন মেসেজ লিখো</label>
+      <textarea id="plainMessage" placeholder="এখানে তোমার মেসেজ লিখো..."></textarea>
+
+      <label for="encryptPassword">Password</label>
+      <input id="encryptPassword" type="password"
+             minlength="4" autocomplete="new-password"
+             placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড">
+
+      <button class="btn" id="encryptBtn">🔒 ENCRYPT MESSAGE</button>
+
+      <div class="result" id="encryptedBox">
+        <label for="encryptedOutput">Encrypted Code</label>
+        <textarea id="encryptedOutput" readonly></textarea>
+        <button class="btn secondary" id="copyBtn">📋 COPY ENCRYPTED CODE</button>
+      </div>
+      <div class="message" id="encryptMessage"></div>
+      <p class="note warning">সতর্কতা: ৪ অক্ষরের পাসওয়ার্ড দুর্বল হতে পারে। গুরুত্বপূর্ণ তথ্যের জন্য বড় ও অনুমান করা কঠিন পাসওয়ার্ড ব্যবহার করো।</p>
+    </section>
+
+    <section class="panel">
+      <h2>🔓 Decrypt Message</h2>
+
+      <label for="encryptedInput">Encrypted Code পেস্ট করো</label>
+      <textarea id="encryptedInput" placeholder="GC1. দিয়ে শুরু হওয়া কোড এখানে পেস্ট করো..."></textarea>
+
+      <label for="decryptPassword">Password</label>
+      <input id="decryptPassword" type="password"
+             autocomplete="current-password"
+             placeholder="যে পাসওয়ার্ড দিয়ে Encrypt করা হয়েছিল">
+
+      <button class="btn" id="decryptBtn">🔓 DECRYPT MESSAGE</button>
+
+      <div class="result" id="decryptedBox">
+        <label for="decryptedOutput">Original Message</label>
+        <textarea id="decryptedOutput" readonly></textarea>
+        <button class="btn secondary" id="copyPlainBtn">📋 COPY ORIGINAL MESSAGE</button>
+      </div>
+      <div class="message" id="decryptMessage"></div>
+    </section>
+
+    <footer>
+      <div>GREENCRYPT © 2026</div>
+      <div>EMAMUL.KHAN</div>
+      <div>All Rights Reserved.</div>
+      <a href="https://www.facebook.com/share/1J6Jzzbuq9/"
+         target="_blank" rel="noopener">Facebook Profile</a>
+    </footer>
+  </main>
+
+<script>
+  const ITERATIONS = 310000;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  const $ = id => document.getElementById(id);
+
+  function showMessage(id, text, error = false) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = error ? "message error" : "message";
+    el.style.display = "block";
+  }
+
+  function scrollToResult(id) {
+    $(id).scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function bytesToBase64Url(bytes) {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function base64UrlToBytes(value) {
+    if (!/^[A-Za-z0-9_-]+$/.test(value)) {
+      throw new Error("কোডটি সঠিক নয়।");
+    }
+    const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+    const binary = atob(padded);
+    return Uint8Array.from(binary, c => c.charCodeAt(0));
+  }
+
+  async function deriveKey(password, salt) {
+    const material = await crypto.subtle.importKey(
+      "raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]
+    );
+
+    return crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt,
+        iterations: ITERATIONS,
+        hash: "SHA-256"
+      },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptMessage() {
+    const message = $("plainMessage").value;
+    const password = $("encryptPassword").value;
+    $("encryptedBox").style.display = "none";
+
+    if (!message) {
+      showMessage("encryptMessage", "প্রথমে মেসেজ লিখো।", true);
+      return;
+    }
+
+    if (password.length < 4) {
+      showMessage("encryptMessage", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", true);
+      return;
+    }
+
+    const btn = $("encryptBtn");
+    btn.disabled = true;
+    btn.textContent = "ENCRYPTING...";
+
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+
+      const encrypted = new Uint8Array(await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        encoder.encode(message)
+      ));
+
+      const packed = new Uint8Array(salt.length + iv.length + encrypted.length);
+      packed.set(salt, 0);
+      packed.set(iv, 16);
+      packed.set(encrypted, 28);
+
+      $("encryptedOutput").value = "GC1." + bytesToBase64Url(packed);
+      $("encryptedBox").style.display = "block";
+      showMessage("encryptMessage", "সফলভাবে Encrypt হয়েছে। কোডটি কপি করে পাঠাও।");
+      scrollToResult("encryptedBox");
+    } catch (error) {
+      showMessage("encryptMessage", "Encrypt করা যায়নি: " + error.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔒 ENCRYPT MESSAGE";
+    }
+  }
+
+  async function decryptMessage() {
+    const input = $("encryptedInput").value.trim();
+    const password = $("decryptPassword").value;
+    $("decryptedBox").style.display = "none";
+
+    if (!input || !password) {
+      showMessage("decryptMessage", "Encrypted Code ও Password দুটোই দাও।", true);
+      return;
+    }
+
+    const btn = $("decryptBtn");
+    btn.disabled = true;
+    btn.textContent = "DECRYPTING...";
+
+    try {
+      let salt, iv, encrypted;
+
+      if (input.startsWith("GC1.")) {
+        const packed = base64UrlToBytes(input.slice(4));
+
+        if (packed.length < 45 || packed.length > 5000028) {
+          throw new Error("কোডের দৈর্ঘ্য সঠিক নয়।");
+        }
+
+        salt = packed.slice(0, 16);
+        iv = packed.slice(16, 28);
+        encrypted = packed.slice(28);
+      } else if (input.startsWith("GREENCRYPT1.")) {
+        // পুরোনো JSON ফরম্যাটের কোডও খোলার চেষ্টা করবে
+        const old = JSON.parse(input.slice(12));
+
+        if (old.iterations !== ITERATIONS) {
+          throw new Error("পুরোনো কোডের iteration সেটিং সমর্থিত নয়।");
+        }
+
+        salt = base64UrlToBytes(old.salt);
+        iv = base64UrlToBytes(old.iv);
+        encrypted = base64UrlToBytes(old.data);
+      } else {
+        throw new Error("এটি GREENCRYPT কোড নয়।");
+      }
+
+      if (salt.length !== 16 || iv.length !== 12) {
+        throw new Error("কোডের তথ্য সঠিক নয়।");
+      }
+
+      const key = await deriveKey(password, salt);
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        key,
+        encrypted
+      );
+
+      $("decryptedOutput").value = decoder.decode(decrypted);
+      $("decryptedBox").style.display = "block";
+      showMessage("decryptMessage", "সফলভাবে Decrypt হয়েছে।");
+      scrollToResult("decryptedBox");
+    } catch (error) {
+      showMessage(
+        "decryptMessage",
+        "Decrypt হয়নি। Password ভুল অথবা কোডটি নষ্ট/পরিবর্তিত হয়েছে।",
+        true
+      );
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔓 DECRYPT MESSAGE";
+    }
+  }
+
+  async function copyText(id, messageId) {
+    try {
+      await navigator.clipboard.writeText($(id).value);
+      showMessage(messageId, "কপি হয়েছে।");
+    } catch {
+      $(id).select();
+      const copied = document.execCommand("copy");
+      showMessage(messageId, copied ? "কপি হয়েছে।" : "কপি করা যায়নি।", !copied);
+    }
+  }
+
+  $("encryptBtn").addEventListener("click", encryptMessage);
+  $("decryptBtn").addEventListener("click", decryptMessage);
+  $("copyBtn").addEventListener("click", () => copyText("encryptedOutput", "encryptMessage"));
+  $("copyPlainBtn").addEventListener("click", () => copyText("decryptedOutput", "decryptMessage"));
+
+  // Online / Offline status
+  function updateNetworkStatus() {
+    const status = $("networkStatus");
+    if (navigator.onLine) {
+      status.textContent = "● ONLINE";
+      status.classList.remove("offline");
+    } else {
+      status.textContent = "● OFFLINE MODE";
+      status.classList.add("offline");
+    }
+  }
+
+  window.addEventListener("online", updateNetworkStatus);
+  window.addEventListener("offline", updateNetworkStatus);
+  updateNetworkStatus();
+
+  // PWA service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error => console.error("Service Worker:", error));
+    });
+  }
+
+  // Install app prompt
+  let installPrompt = null;
+  const installBtn = $("installBtn");
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installBtn.style.display = "block";
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installBtn.style.display = "none";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installBtn.style.display = "none";
+  });
+
+  // iPhone / iPad: installation instructions
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isAppleMobile && !window.navigator.standalone) {
+    $("installHint").style.display = "block";
+  }
+</script>
+</body>
+</html>
